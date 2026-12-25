@@ -24,6 +24,8 @@ audit history. Suggested: Supabase/Firebase or a small custom API behind the
 static frontend; API keys never in the browser.
 
 ## Status
-Local backup build. Production repo to live under Harsha's GitHub
-(dr-harshawardhan), shimis as collaborator; deploy via GitHub Pages once
-the repo exists and access is granted.
+Temporary test deployment under shimis's GitHub (DrShikharMishra) so Harsha
+can test now: https://drshikharmishra.github.io/meta-analysis-paper-maker/
+This is Harsha's project. Plan: transfer/merge into Harsha's GitHub
+(dr-harshawardhan), shimis as collaborator, once his repo access works.
+If Harsha wants this temporary deployment taken down, it comes down.
