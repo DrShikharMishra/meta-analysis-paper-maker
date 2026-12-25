@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Meta-analysis Paper Maker — Prototype</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--ink:#172033;--mut:#667085;--acc:#6d28d9;--acc2:#0f766e;--warn:#b45309;--bad:#b91c1c;--line:#e4e7ec}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:linear-gradient(120deg,#2e1065,#6d28d9 55%,#0f766e);color:#fff;padding:22px 28px}
+header h1{margin:0;font-size:26px}header p{margin:6px 0 0;opacity:.92}
+.badge{display:inline-block;background:#f59e0b;color:#111;font-weight:800;padding:3px 10px;border-radius:999px;font-size:12px;letter-spacing:.06em}
+.layout{display:grid;grid-template-columns:230px 1fr;gap:18px;max-width:1280px;margin:18px auto;padding:0 16px 40px}
+nav{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;height:fit-content;position:sticky;top:14px}
+nav button{display:block;width:100%;text-align:left;border:0;background:none;padding:10px 12px;border-radius:9px;cursor:pointer;font-size:15px}
+nav button.on{background:#ede9fe;color:#4c1d95;font-weight:700}
+section.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;display:none}
+section.card.on{display:block}h2{margin-top:0}.mut{color:var(--mut)}label{display:block;font-weight:650;margin:14px 0 6px}
+input,textarea,select{width:100%;padding:10px 12px;border:1px solid #cfd4dc;border-radius:9px;font:inherit;background:#fff}
+textarea{min-height:90px}.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+@media(max-width:820px){.layout{grid-template-columns:1fr}nav{position:static}.row,.row3{grid-template-columns:1fr}}
+.btn{background:var(--acc);color:#fff;border:0;padding:10px 16px;border-radius:9px;cursor:pointer;font-weight:700;margin:8px 8px 0 0}
+.btn.alt{background:#fff;color:var(--acc);border:1px solid var(--acc)}.btn.teal{background:var(--acc2)}
+.small{font-size:13px}.ok{color:var(--acc2);font-weight:700}.warn{color:var(--warn);font-weight:700}.bad{color:var(--bad);font-weight:700}
+.chip{display:inline-block;background:#ede9fe;padding:5px 10px;border-radius:999px;margin:4px 4px 0 0}.chip b{cursor:pointer}
+table{width:100%;border-collapse:collapse;margin-top:12px}th,td{border:1px solid var(--line);padding:7px;text-align:left}td input{padding:6px}
+.prisma{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+.box{border:2px solid var(--acc);border-radius:12px;padding:14px;text-align:center;background:#faf5ff}.box b{font-size:26px;display:block}
+.rec{border:1px solid var(--line);border-radius:12px;padding:14px;margin:10px 0}.rec h4{margin:0 0 6px}
+.pill{font-size:12px;font-weight:800;padding:2px 8px;border-radius:999px;background:#eaecf0}.inc{background:#ccfbf1}.exc{background:#fee2e2}.may{background:#fef3c7}
+.dec button{margin-right:6px;padding:7px 12px;border-radius:8px;border:1px solid #cfd4dc;background:#fff;cursor:pointer}.dec button.sel{background:var(--acc);color:#fff}
+.author{border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0}.chk{display:flex;gap:8px;align-items:flex-start;margin:7px 0;font-weight:500}.chk input{width:auto;margin-top:3px}
+#preview{white-space:pre-wrap;line-height:1.55;border:1px solid var(--line);border-radius:12px;padding:20px;background:#fff}
+svg{max-width:100%;background:#fff;border:1px solid var(--line);border-radius:12px}
+footer{max-width:1280px;margin:auto;padding:0 16px 30px;color:var(--mut)}
+</style></head><body>
+<header><span class="badge">PROTOTYPE — DEMO DATA ONLY</span>
+<h1>Meta-analysis Paper Maker</h1>
+<p>Phase 1 clickable prototype for Harsha to test. No real logins, email invites, private PDFs, or AI extraction yet — those need a Phase 2 backend.</p></header>
+
+<div class="layout">
+<nav id="nav"></nav>
+<main>
+<section class="card" data-step="Intake"><h2>1 · Intake</h2><p class="mut">Start a review. Everything here is local demo data in your browser.</p>
+<label>Working project name</label><input id="proj" value="Demo: Intervention X vs usual care in adults">
+<div class="row"><div><label>Review type</label><select id="rtype"><option>Systematic review &amp; meta-analysis</option><option>Systematic review (no meta-analysis)</option><option>Scoping review</option><option>Diagnostic accuracy review</option></select></div>
+<div><label>Target journal style</label><select><option>Cureus-style</option><option>Generic IMRAD</option></select></div></div>
+<label>Research question (PICO)</label><textarea id="pico">In adults (P), does Intervention X (I) compared with usual care (C) reduce the primary outcome (O)?</textarea>
+<div class="row"><div><label>Population</label><input value="Adults ≥18 years"></div><div><label>Intervention / exposure</label><input value="Intervention X"></div>
+<div><label>Comparator</label><input value="Usual care / placebo"></div><div><label>Primary outcome</label><input value="All-cause mortality"></div></div>
+<label>PROSPERO / registration ID (if any)</label><input placeholder="CRD42…">
+<button class="btn" onclick="go(1)">Continue to title →</button></section>
+
+<section class="card" data-step="Title & keywords"><h2>2 · Title page</h2>
+<label>Manuscript title (APA-style title case, max 250 characters)</label>
+<textarea id="title" maxlength="300" oninput="titleCheck()">Efficacy and Safety of Intervention X Compared With Usual Care in Adults: A Systematic Review and Meta-Analysis of Randomized Controlled Trials</textarea>
+<p id="titleMsg" class="small"></p>
+<button class="btn alt" onclick="apaTitle()">Apply APA title case</button>
+<label>Running head</label><input id="running" value="Intervention X: A Meta-Analysis">
+<label>Keywords (5–10) — type and press Enter</label><input id="kwIn" placeholder="e.g. meta-analysis">
+<div id="kwList"></div><p id="kwMsg" class="small"></p>
+<button class="btn" onclick="go(2)">Continue to authors →</button></section>
+
+<section class="card" data-step="Authors & ICMJE"><h2>3 · Co-authors &amp; ICMJE evidence log</h2>
+<p class="mut"><b>Important:</b> app activity is not authorship. This is an evidence log plus human attestation — it does <b>not</b> auto-decide author rank. Final order is a human decision, recorded here. Email invites arrive in Phase 2.</p>
+<div id="authors"></div>
+<button class="btn alt" onclick="addAuthor()">+ Add co-author</button>
+<button class="btn" onclick="go(3)">Continue →</button></section>
+
+<section class="card" data-step="Declarations"><h2>4 · Acknowledgements &amp; declarations</h2>
+<label>Acknowledgements</label><textarea id="ack">The authors thank the librarian for assistance with the search strategy.</textarea>
+<label>Funding</label><textarea id="fund">No specific funding was received for this work.</textarea>
+<label>Conflicts of interest</label><textarea id="coi">The authors declare no conflicts of interest.</textarea>
+<label>Ethics statement</label><textarea id="ethics">This systematic review of published studies did not require institutional ethics approval.</textarea>
+<label class="chk"><input type="checkbox" id="decl1"> All authors approved the final manuscript and agree to be accountable for its accuracy.</label>
+<label class="chk"><input type="checkbox" id="decl2"> Data and materials availability statement is included.</label>
+<button class="btn" onclick="go(4)">Continue to screening →</button></section>
+
+<section class="card" data-step="Screening & PRISMA"><h2>5 · Screening import &amp; PRISMA</h2>
+<p class="mut">Paste or upload records in <b>.nbib</b> (PubMed), <b>RIS</b>, or <b>BibTeX</b> format. Parsing happens in your browser. Phase 2 adds blinded dual screening + conflict resolution; here one reviewer decides.</p>
+<input type="file" id="fileIn" accept=".nbib,.ris,.bib,.txt">
+<label>…or paste records</label><textarea id="importBox" placeholder="TY  - JOUR&#10;TI  - Example title&#10;AB  - Example abstract&#10;ER  -"></textarea>
+<button class="btn" onclick="doImport()">Import records</button>
+<button class="btn alt" onclick="loadDemo()">Load 6 demo records</button>
+<div class="prisma" id="prisma"></div>
+<div id="records"></div>
+<button class="btn" onclick="go(5)">Continue to extraction →</button></section>
+
+<section class="card" data-step="Extraction & plots"><h2>6 · Extraction sheet &amp; plots</h2>
+<p class="mut">Demo effect sizes (log odds ratio + standard error). Edit any cell — forest and funnel plots, pooled estimate, heterogeneity update live. AI extraction in Phase 2 will be labelled suggestions with PDF/page provenance, verified by a human before analysis.</p>
+<table><thead><tr><th>Study</th><th>Year</th><th>log OR</th><th>SE</th><th>OR (95% CI)</th><th>Weight %</th><th></th></tr></thead><tbody id="extBody"></tbody></table>
+<button class="btn alt" onclick="addRow()">+ Add study</button>
+<p id="poolMsg"></p>
+<h3>Forest plot</h3><div id="forest"></div>
+<h3>Funnel plot</h3><div id="funnel"></div>
+<button class="btn" onclick="go(6)">Continue to manuscript →</button></section>
+
+<section class="card" data-step="Manuscript"><h2>7 · Manuscript editors</h2><div id="editors"></div>
+<button class="btn" onclick="go(7)">Preview &amp; export →</button></section>
+
+<section class="card" data-step="Preview & export"><h2>8 · Final preview &amp; .docx export</h2>
+<button class="btn teal" onclick="renderPreview()">Refresh preview</button>
+<button class="btn" onclick="exportDocx()">Download .docx</button>
+<button class="btn alt" onclick="saveDemo()">Save demo in browser</button>
+<button class="btn alt" onclick="localStorage.removeItem('mapm');location.reload()">Reset demo</button>
+<p class="mut small">The .docx is generated in your browser (real Word file, no server). Check formatting against the target journal before any real submission.</p>
+<div id="preview"></div></section>
+</main></div>
+<footer>Meta-analysis Paper Maker · Phase 1 prototype · Demo/local data only · Phase 2: accounts, email invites, server-enforced permissions, PDF storage, blinded dual screening, verified extraction, adviser approvals, audit history.</footer>
+
+<script>
+const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const steps=[...document.querySelectorAll('section.card')];
+$('nav').innerHTML=steps.map((s,i)=>`<button onclick="go(${i})">${i+1}. ${s.dataset.step}</button>`).join('');
+function go(i){steps.forEach((s,j)=>s.classList.toggle('on',i===j));[...$('nav').children].forEach((b,j)=>b.classList.toggle('on',i===j));window.scrollTo({top:0,behavior:'smooth'});if(i===7)renderPreview()}
+/* title */
+const small=new Set('a an the and or but nor for so yet at by in into of off on onto per to up via with as'.split(' '));
+function apaTitle(){let w=$('title').value.trim().split(/\s+/);$('title').value=w.map((x,i)=>{let clean=x.replace(/[^A-Za-z-]/g,'').toLowerCase();if(i>0&&i<w.length-1&&small.has(clean)&&!x.includes(':'))return x.toLowerCase();return x.split('-').map(p=>p?p[0].toUpperCase()+p.slice(1).toLowerCase():p).join('-')}).join(' ');titleCheck()}
+function titleCheck(){let n=$('title').value.length;$('titleMsg').innerHTML=`<span class="${n<=250?'ok':'bad'}">${n} / 250 characters</span>${n>250?' — too long, shorten it.':''}`}
+/* keywords */
+let keywords=['meta-analysis','systematic review','randomized controlled trials','mortality','evidence synthesis'];
+function renderKw(){$('kwList').innerHTML=keywords.map((k,i)=>`<span class="chip">${esc(k)} <b onclick="keywords.splice(${i},1);renderKw()">×</b></span>`).join('');
+$('kwMsg').innerHTML=`<span class="${keywords.length>=5&&keywords.length<=10?'ok':'warn'}">${keywords.length} keywords (need 5–10)</span>`}
+$('kwIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();let v=e.target.value.trim().toLowerCase();if(v&&!keywords.includes(v))keywords.push(v);e.target.value='';renderKw()}});
+/* authors */
+let authors=[{name:'Demo Author One',email:'one@example.org',aff:'Department of Medicine, Demo University',contrib:['Conception/design','Drafting'],attest:false},
+{name:'Demo Author Two',email:'two@example.org',aff:'Department of Medicine, Demo University',contrib:['Screening','Extraction'],attest:false}];
+const contribs=['Conception/design','Search strategy','Screening','Extraction','Analysis','Drafting','Critical revision','Supervision'];
+function renderAuthors(){$('authors').innerHTML=authors.map((a,i)=>`<div class="author"><b>Author ${i+1}</b>
+<div class="row"><div><label>Full name</label><input value="${esc(a.name)}" oninput="authors[${i}].name=this.value"></div>
+<div><label>Email (invite in Phase 2)</label><input value="${esc(a.email)}" oninput="authors[${i}].email=this.value"></div></div>
+<label>Affiliation</label><input value="${esc(a.aff)}" oninput="authors[${i}].aff=this.value">
+<label>Contribution evidence log</label>${contribs.map(c=>`<label class="chk"><input type="checkbox" ${a.contrib.includes(c)?'checked':''} onchange="toggleContrib(${i},'${c}',this.checked)"> ${c}</label>`).join('')}
+<label class="chk"><input type="checkbox" ${a.attest?'checked':''} onchange="authors[${i}].attest=this.checked"> ICMJE attestation: substantial contribution + drafting/revision + final approval + accountability</label>
+<button class="btn alt" onclick="moveAuthor(${i},-1)">↑ Move up</button><button class="btn alt" onclick="moveAuthor(${i},1)">↓ Move down</button>
+<button class="btn alt" onclick="authors.splice(${i},1);renderAuthors()">Remove</button></div>`).join('')}
+function toggleContrib(i,c,on){authors[i].contrib=on?[...new Set([...authors[i].contrib,c])]:authors[i].contrib.filter(x=>x!==c)}
+function moveAuthor(i,d){let j=i+d;if(j<0||j>=authors.length)return;[authors[i],authors[j]]=[authors[j],authors[i]];renderAuthors()}
+function addAuthor(){authors.push({name:'',email:'',aff:'',contrib:[],attest:false});renderAuthors()}
+/* screening */
+let records=[];
+function loadDemo(){records=[['Intervention X in adults: a randomized trial','Smith J et al.','RCT of Intervention X vs usual care, mortality outcome.'],
+['Observational cohort of Intervention X','Lee K et al.','Retrospective cohort, no comparator arm.'],
+['Intervention X vs placebo: multicentre RCT','Patel R et al.','Double-blind RCT, 1,200 adults.'],
+['Case report: rare reaction to Intervention X','Doe A','Single patient case report.'],
+['Intervention X in children: RCT','Kim S et al.','Paediatric population only.'],
+['Usual care pathways: a review','Garcia M et al.','Narrative review, no primary data.']]
+.map(r=>({title:r[0],authors:r[1],abstract:r[2],decision:''}));renderRecords()}
+function parseRecords(t){let out=[];
+ if(/TY\s*-/.test(t)){t.split(/\nER\s*-/).forEach(b=>{let ti=(b.match(/\nTI\s*-\s*(.+)/)||[])[1],ab=(b.match(/\nAB\s*-\s*([\s\S]*?)(?=\n[A-Z]{2}\s*-|$)/)||[])[1],au=[...b.matchAll(/\nAU\s*-\s*(.+)/g)].map(m=>m[1]).join(', ');if(ti)out.push({title:ti.trim(),authors:au,abstract:(ab||'').trim(),decision:''})})}
+ else if(/@\w+\s*\{/.test(t)){[...t.matchAll(/@\w+\s*\{[^,]+,([\s\S]*?)\n\}/g)].forEach(m=>{let b=m[1],g=f=>((b.match(new RegExp(f+'\\s*=\\s*\\{([\\s\\S]*?)\\}'))||[])[1]||'').trim();if(g('title'))out.push({title:g('title'),authors:g('author'),abstract:g('abstract'),decision:''})})}
+ else{t.split(/\n\s*\n/).forEach(b=>{let ti=(b.match(/^TI\s*-\s*(.+)/m)||[])[1],ab=(b.match(/^AB\s*-\s*([\s\S]*?)(?=^[A-Z]{2}\s*-|$)/m)||[])[1],au=[...b.matchAll(/^AU\s*-\s*(.+)/gm)].map(m=>m[1]).join(', ');if(ti)out.push({title:ti.trim(),authors:au,abstract:(ab||'').replace(/\n\s+/g,' ').trim(),decision:''})})}
+ return out}
+function doImport(){let p=parseRecords($('importBox').value);if(!p.length){alert('No records parsed. Check the format (.nbib / RIS / BibTeX).');return}records=p;renderRecords()}
+$('fileIn').addEventListener('change',e=>{let f=e.target.files[0];if(!f)return;f.text().then(t=>{$('importBox').value=t;doImport()})});
+function decide(i,d){records[i].decision=records[i].decision===d?'':d;renderRecords()}
+function renderRecords(){let c=d=>records.filter(r=>r.decision===d).length;
+ $('prisma').innerHTML=[['Records identified',records.length],['Screened',c('include')+c('exclude')+c('maybe')],['Excluded',c('exclude')],['Maybe / full-text check',c('maybe')],['Included',c('include')],['Awaiting decision',records.length-c('include')-c('exclude')-c('maybe')]]
+ .map(x=>`<div class="box"><b>${x[1]}</b>${x[0]}</div>`).join('');
+ $('records').innerHTML=records.map((r,i)=>`<div class="rec"><h4>${esc(r.title)} <span class="pill ${r.decision==='include'?'inc':r.decision==='exclude'?'exc':r.decision==='maybe'?'may':''}">${r.decision||'undecided'}</span></h4>
+ <p class="mut small">${esc(r.authors)}</p><p>${esc(r.abstract)}</p>
+ <div class="dec">${['include','exclude','maybe'].map(d=>`<button class="${r.decision===d?'sel':''}" onclick="decide(${i},'${d}')">${d[0].toUpperCase()+d.slice(1)}</button>`).join('')}</div></div>`).join('')||'<p class="mut">No records yet — import or load demo records.</p>'}
+/* extraction + plots */
+let rows=[{s:'Smith 2021',y:2021,e:-0.42,se:0.18},{s:'Patel 2023',y:2023,e:-0.25,se:0.12},{s:'Garcia 2022',y:2022,e:-0.61,se:0.30},{s:'Kim 2024',y:2024,e:-0.10,se:0.22}];
+function stats(){let v=rows.map(r=>r.se*r.se),w=v.map(x=>1/x),sw=w.reduce((a,b)=>a+b,0),fe=rows.reduce((a,r,i)=>a+w[i]*r.e,0)/sw;
+ let Q=rows.reduce((a,r,i)=>a+w[i]*(r.e-fe)**2,0),df=Math.max(rows.length-1,1),I2=Math.max(0,(Q-df)/Q*100)||0;
+ let C=sw-w.reduce((a,x)=>a+x*x,0)/sw,tau2=Math.max(0,(Q-df)/C||0),wr=v.map(x=>1/(x+tau2)),swr=wr.reduce((a,b)=>a+b,0);
+ let re=rows.reduce((a,r,i)=>a+wr[i]*r.e,0)/swr,seRE=Math.sqrt(1/swr);return{fe,re,seRE,Q,df,I2,tau2,weights:wr.map(x=>x/swr*100)}}
+function renderRows(){let st=stats();$('extBody').innerHTML=rows.map((r,i)=>{let or=Math.exp(r.e),lo=Math.exp(r.e-1.96*r.se),hi=Math.exp(r.e+1.96*r.se);
+ return `<tr><td><input value="${esc(r.s)}" oninput="rows[${i}].s=this.value;plots()"></td><td><input type="number" value="${r.y}" oninput="rows[${i}].y=+this.value"></td>
+ <td><input type="number" step="0.01" value="${r.e}" oninput="rows[${i}].e=+this.value;renderRows()"></td>
+ <td><input type="number" step="0.01" min="0.01" value="${r.se}" oninput="rows[${i}].se=Math.max(+this.value,0.01);renderRows()"></td>
+ <td>${or.toFixed(2)} (${lo.toFixed(2)}–${hi.toFixed(2)})</td><td>${st.weights[i].toFixed(1)}</td>
+ <td><button onclick="rows.splice(${i},1);renderRows()">×</button></td></tr>`}).join('');
+ $('poolMsg').innerHTML=`<b>Random-effects pooled OR ${Math.exp(st.re).toFixed(2)} (95% CI ${Math.exp(st.re-1.96*st.seRE).toFixed(2)}–${Math.exp(st.re+1.96*st.seRE).toFixed(2)})</b> · Q=${st.Q.toFixed(2)} (df ${st.df}) · I²=${st.I2.toFixed(0)}% · τ²=${st.tau2.toFixed(3)} <span class="mut">(DerSimonian–Laird; pin down estimators before real analysis)</span>`;plots()}
+function addRow(){rows.push({s:'New study',y:2025,e:0,se:0.2});renderRows()}
+function plots(){let st=stats(),W=760,H=90+rows.length*34,x0=210,x1=560,lo=-1.6,hi=1.0,X=v=>x0+(v-lo)/(hi-lo)*(x1-x0);
+ let f=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Forest plot"><line x1="${X(0)}" y1="30" x2="${X(0)}" y2="${H-40}" stroke="#999" stroke-dasharray="4"/>`;
+ rows.forEach((r,i)=>{let y=55+i*34;f+=`<text x="10" y="${y+4}" font-size="13">${esc(r.s)}</text><line x1="${X(r.e-1.96*r.se)}" y1="${y}" x2="${X(r.e+1.96*r.se)}" y2="${y}" stroke="#6d28d9"/><rect x="${X(r.e)-5}" y="${y-5}" width="10" height="10" fill="#6d28d9"/><text x="580" y="${y+4}" font-size="12">${Math.exp(r.e).toFixed(2)} (${Math.exp(r.e-1.96*r.se).toFixed(2)}–${Math.exp(r.e+1.96*r.se).toFixed(2)})</text>`});
+ let y=55+rows.length*34,cx=X(st.re),lx=X(st.re-1.96*st.seRE),hx=X(st.re+1.96*st.seRE);
+ f+=`<polygon points="${lx},${y} ${cx},${y-8} ${hx},${y} ${cx},${y+8}" fill="#0f766e"/><text x="10" y="${y+4}" font-size="13" font-weight="bold">Pooled (random)</text><text x="580" y="${y+4}" font-size="12">${Math.exp(st.re).toFixed(2)} (${Math.exp(st.re-1.96*st.seRE).toFixed(2)}–${Math.exp(st.re+1.96*st.seRE).toFixed(2)})</text>`;
+ [-1.5,-1,-0.5,0,0.5,1].forEach(v=>f+=`<text x="${X(v)-8}" y="${H-12}" font-size="11">${Math.exp(v).toFixed(2)}</text>`);f+='</svg>';$('forest').innerHTML=f;
+ let FW=520,FH=340,fx=v=>70+(v+1.4)/2.2*400,fy=se=>30+se/0.45*270;
+ let g=`<svg viewBox="0 0 ${FW} ${FH}" role="img" aria-label="Funnel plot"><line x1="${fx(st.re)}" y1="25" x2="${fx(st.re)}" y2="305" stroke="#0f766e" stroke-dasharray="4"/>
+ <polygon points="${fx(st.re)},30 ${fx(st.re-1.96*0.45)},${fy(0.45)} ${fx(st.re+1.96*0.45)},${fy(0.45)}" fill="#ede9fe" opacity="0.7"/>`;
+ rows.forEach(r=>g+=`<circle cx="${fx(r.e)}" cy="${fy(r.se)}" r="6" fill="#6d28d9"><title>${esc(r.s)}</title></circle>`);
+ g+=`<text x="200" y="332" font-size="12">log OR</text><text x="8" y="170" font-size="12" transform="rotate(-90 14 170)">Standard error</text></svg>`;$('funnel').innerHTML=g}
+/* manuscript */
+const sections=['Abstract','Introduction','Methods','Results','Discussion','Conclusion'];
+const demoText={Abstract:'Background: … Objective: … Methods: … Results: … Conclusion: …',Introduction:'Why this question matters, what is known, and the gap this review fills.',Methods:'Databases searched, eligibility criteria, screening, extraction, risk of bias, and synthesis model.',Results:'Study selection (PRISMA), characteristics, pooled effects, heterogeneity, and sensitivity analyses.',Discussion:'Principal findings, comparison with prior literature, strengths, and limitations.',Conclusion:'What clinicians and researchers should take from this evidence.'};
+$('editors').innerHTML=sections.map(s=>`<label>${s} <span class="mut small" id="wc-${s}"></span></label><textarea id="sec-${s}" oninput="wc('${s}')">${demoText[s]}</textarea>`).join('');
+function wc(s){$('wc-'+s).textContent='· '+($('sec-'+s).value.trim().split(/\s+/).filter(Boolean).length)+' words'}
+sections.forEach(wc);
+/* preview + docx */
+function manuscriptLines(){let st=stats(),inc=records.filter(r=>r.decision==='include').length;
+ return [$('title').value,'',authors.map(a=>a.name).join(', '),authors.map(a=>a.aff).filter((v,i,arr)=>arr.indexOf(v)===i).join('; '),'',
+ 'Keywords: '+keywords.join('; '),'',...sections.flatMap(s=>[s,$('sec-'+s).value,'']),
+ 'PRISMA summary',`${records.length} records identified; ${inc} included at title/abstract stage (demo).`,'',
+ 'Pooled result',`Random-effects OR ${Math.exp(st.re).toFixed(2)} (95% CI ${Math.exp(st.re-1.96*st.seRE).toFixed(2)}–${Math.exp(st.re+1.96*st.seRE).toFixed(2)}); I²=${st.I2.toFixed(0)}%.`,'',
+ 'Acknowledgements',$('ack').value,'','Funding',$('fund').value,'','Conflicts of interest',$('coi').value,'','Ethics statement',$('ethics').value]}
+function renderPreview(){$('preview').textContent=manuscriptLines().join('\n')}
+function saveDemo(){localStorage.setItem('mapm',JSON.stringify({title:$('title').value,keywords,authors,rows,records}));alert('Demo saved in this browser only.')}
+const CRC=(()=>{let t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=t[(c^b[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0}})();
+function zipStore(files){let enc=new TextEncoder(),parts=[],central=[],off=0;
+ files.forEach(([name,text])=>{let nb=enc.encode(name),db=enc.encode(text),crc=CRC(db);
+  let h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint32(14,crc,true);h.setUint32(18,db.length,true);h.setUint32(22,db.length,true);h.setUint16(26,nb.length,true);
+  parts.push(new Uint8Array(h.buffer),nb,db);
+  let c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint32(16,crc,true);c.setUint32(20,db.length,true);c.setUint32(24,db.length,true);c.setUint16(28,nb.length,true);c.setUint32(42,off,true);
+  central.push(new Uint8Array(c.buffer),nb);off+=30+nb.length+db.length});
+ let cenSize=central.reduce((a,p)=>a+p.length,0),end=new DataView(new ArrayBuffer(22));
+ end.setUint32(0,0x06054b50,true);end.setUint16(8,files.length,true);end.setUint16(10,files.length,true);end.setUint32(12,cenSize,true);end.setUint32(16,off,true);
+ return new Blob([...parts,...central,new Uint8Array(end.buffer)],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'})}
+function exportDocx(){let paras=manuscriptLines().map((l,i)=>`<w:p><w:r>${i===0?'<w:rPr><w:b/><w:sz w:val="32"/></w:rPr>':''}<w:t xml:space="preserve">${esc(l)}</w:t></w:r></w:p>`).join('');
+ let doc=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${paras}</w:body></w:document>`;
+ let ct=`<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>`;
+ let rels=`<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`;
+ let a=document.createElement('a');a.href=URL.createObjectURL(zipStore([['[Content_Types].xml',ct],['_rels/.rels',rels],['word/document.xml',doc]]));
+ a.download='meta-analysis-manuscript-prototype.docx';a.click();URL.revokeObjectURL(a.href)}
+titleCheck();renderKw();renderAuthors();loadDemo();renderRows();go(0);
+</script></body></html>
